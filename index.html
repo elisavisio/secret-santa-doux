@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa Doux — Tirage au sort sans compte &amp; 100 % RGPD</title>
+  <meta
+    name="description"
+    content="Organisez facilement un Secret Santa chaleureux pour 10 personnes, sans création de compte, sans serveur ni traceur (100 % RGPD), avec des rappels sympas et bienveillants."
+  />
+  <meta property="og:title" content="Secret Santa Doux — Sans compte &amp; 100 % RGPD" />
+  <meta
+    property="og:description"
+    content="Enveloppes secrètes chiffrées, tirage au sort pour 10 personnes, zéro compte et rappels bienveillants."
+  />
+  <meta property="og:type" content="website" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23b5332a'/%3E%3Cpath d='M32 14 L44 34 H37 L46 46 H18 L27 34 H20 Z' fill='%23fffdf8'/%3E%3Crect x='29.5' y='46' width='5' height='6' rx='1.5' fill='%23fffdf8'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="./fonts.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="header-inner">
+        <button type="button" class="brand" id="brand-home-btn" aria-label="Secret Santa Doux — Accueil">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.5 17.5 11h-3l4 6.5H5.5l4-6.5h-3L12 2.5Zm-1.2 15.5h2.4v3.5h-2.4V18Z" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Secret Santa Doux</span>
+            <span class="brand-sub">Sans compte · 100 % RGPD</span>
+          </span>
+        </button>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-pill-btn"
+            id="btn-toggle-snow"
+            aria-pressed="false"
+            title="Activer ou désactiver les flocons doux"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07" />
+            </svg>
+            <span class="btn-label-desktop">Flocons</span>
+          </button>
+
+          <button type="button" class="icon-pill-btn" id="btn-open-rgpd">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>RGPD &amp; Vie privée</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- ==================== ORGANIZER VIEW ==================== -->
+      <div id="organizer-view">
+        <section class="hero" aria-labelledby="hero-heading">
+          <div class="hero-copy">
+            <h1 id="hero-heading">
+              Votre Secret Santa pour <em>10 personnes</em>, doux et sans compte.
+            </h1>
+            <p class="hero-lead">
+              Composez votre groupe, scellez 10 enveloppes secrètes chiffrées et partagez-les en un clic.
+              Aucune inscription, zéro serveur, et des rappels bienveillants pour profiter sans stress.
+            </p>
+            <div class="trust-row">
+              <span class="trust-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                Sans création de compte
+              </span>
+              <span class="trust-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                0 cookie · 0 serveur (RGPD)
+              </span>
+              <span class="trust-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                Rappels bienveillants inclus
+              </span>
+            </div>
+          </div>
+
+          <div class="hero-art">
+            <img
+              src="./assets/envelope-hero.jpg"
+              alt="Enveloppe kraft de Noël fermée par un sceau de cire rouge sapin entourée de branches de pin"
+              width="600"
+              height="335"
+            />
+          </div>
+        </section>
+
+        <!-- 3-Step Flow Navigation -->
+        <nav class="stepper" aria-label="Étapes d’organisation">
+          <button type="button" class="step-btn is-active" data-step="1" id="nav-step-1">
+            <span class="step-num">1</span>
+            <span class="step-meta">
+              <span class="step-title">Les 10 participants</span>
+              <span class="step-sub">Prénoms, indices &amp; exclusions</span>
+            </span>
+          </button>
+
+          <button type="button" class="step-btn" data-step="2" id="nav-step-2" disabled>
+            <span class="step-num">2</span>
+            <span class="step-meta">
+              <span class="step-title">Enveloppes secrètes</span>
+              <span class="step-sub">Partage privé sans spoiler</span>
+            </span>
+          </button>
+
+          <button type="button" class="step-btn" data-step="3" id="nav-step-3">
+            <span class="step-num">3</span>
+            <span class="step-meta">
+              <span class="step-title">Rappels bienveillants</span>
+              <span class="step-sub">Messages doux &amp; agenda .ics</span>
+            </span>
+          </button>
+        </nav>
+
+        <!-- STEP 1: Setup & 10 Participants -->
+        <section class="panel" id="step-1-panel" aria-labelledby="step1-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="step1-heading">1. Détails de l’échange</h2>
+              <p class="panel-desc">Un petit cadre rassurant pour que chacun se sente à l’aise.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="event-title">Nom de l’événement</label>
+              <input type="text" id="event-title" maxlength="70" placeholder="ex. Secret Santa de Noël" />
+            </div>
+
+            <div class="field">
+              <label for="event-date">Date de l’échange</label>
+              <input type="date" id="event-date" />
+            </div>
+
+            <div class="field">
+              <label for="event-budget">
+                <span>Budget indicatif</span>
+                <span class="field-hint">Plafond doux</span>
+              </label>
+              <input type="text" id="event-budget" maxlength="30" placeholder="ex. 20 €" />
+            </div>
+
+            <div class="field span-full">
+              <label for="event-note">
+                <span>Petit mot bienveillant (visible dans chaque enveloppe)</span>
+                <span class="field-hint">Optionnel</span>
+              </label>
+              <input
+                type="text"
+                id="event-note"
+                maxlength="160"
+                placeholder="ex. Pas de pression, l’essentiel c’est la petite attention !"
+              />
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="roster-toolbar">
+            <div>
+              <h2 style="font-size:1.35rem; margin-bottom:4px;">Les participants</h2>
+              <p class="panel-desc">Prêts pour 10 personnes — seuls les prénoms ou surnoms suffisent (minimisation RGPD).</p>
+            </div>
+            <span class="count-badge" id="participant-count-badge">0 / 10 prénoms renseignés</span>
+          </div>
+
+          <div class="roster-actions" style="margin-bottom:16px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-fill-demo">
+              Remplir un exemple (10 personnes)
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-add-participant">
+              + Ajouter une ligne
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-roster">
+              Vider la liste
+            </button>
+          </div>
+
+          <div class="participant-list" id="participant-list"></div>
+
+          <div class="inline-alert is-error is-hidden" id="step1-error" role="alert"></div>
+
+          <div class="launch-bar">
+            <label class="privacy-toggle">
+              <input type="checkbox" id="save-locally-checkbox" checked />
+              <span>Mémoriser ce brouillon uniquement sur cet appareil (effaçable en 1 clic)</span>
+            </label>
+
+            <button type="button" class="btn btn-primary btn-lg" id="btn-launch-draw">
+              Lancer le tirage secret
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 2: Share Encrypted Envelopes -->
+        <section class="panel is-hidden" id="step-2-panel" aria-labelledby="step2-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="step2-heading">2. Envoyez les enveloppes secrètes</h2>
+              <p class="panel-desc">
+                Chaque lien ouvre une enveloppe personnelle chiffrée. Envoyez simplement à chacun son propre lien.
+              </p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-download-backup">
+              Sauvegarder les liens (.txt)
+            </button>
+          </div>
+
+          <div class="share-summary">
+            <div class="share-summary-text">
+              <strong id="share-progress-title">0 sur 10 enveloppes partagées</strong>
+              <span id="share-progress-sub">Les noms tirés restent chiffrés dans chaque lien.</span>
+            </div>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="share-progress-fill" style="width: 0%;"></div>
+          </div>
+
+          <div class="envelope-grid" id="envelope-grid"></div>
+
+          <div class="step2-footer">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-redraw">
+              ← Modifier la liste ou refaire un tirage
+            </button>
+            <button type="button" class="btn btn-pine" id="btn-go-reminders">
+              Préparer les rappels bienveillants →
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 3: Kind & Gentle Reminders -->
+        <section class="panel is-hidden" id="step-3-panel" aria-labelledby="step3-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="step3-heading">3. Vos rappels sympas et bienveillants</h2>
+              <p class="panel-desc">
+                Des petits mots chaleureux, jamais culpabilisants, adaptés automatiquement à la date de votre échange.
+              </p>
+            </div>
+            <button type="button" class="btn btn-pine btn-sm" id="btn-organizer-ics">
+              Ajouter mes rappels à l’agenda (.ics)
+            </button>
+          </div>
+
+          <div class="tone-bar">
+            <div class="tone-group" role="group" aria-label="Choisir le ton des messages">
+              <span class="tone-label">Ton des messages :</span>
+              <button type="button" class="tone-pill is-active" data-tone="warm" aria-pressed="true">
+                Chaleureux
+              </button>
+              <button type="button" class="tone-pill" data-tone="playful" aria-pressed="false">
+                Léger &amp; souriant
+              </button>
+              <button type="button" class="tone-pill" data-tone="short" aria-pressed="false">
+                Court &amp; doux
+              </button>
+            </div>
+          </div>
+
+          <div class="reminder-timeline" id="reminder-timeline"></div>
+        </section>
+      </div>
+
+      <!-- ==================== PARTICIPANT REVEAL VIEW (#s=...) ==================== -->
+      <div id="reveal-view" class="is-hidden"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Secret Santa Doux — 100 % local dans votre navigateur, sans serveur ni cookie.</span>
+        <div class="footer-links">
+          <button type="button" class="link-btn" id="footer-open-rgpd">Confidentialité &amp; RGPD</button>
+          <button type="button" class="link-btn" id="footer-erase-data">Effacer mes données locales</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- RGPD Transparency & Data Control Modal -->
+  <div class="modal-backdrop" id="rgpd-modal" role="dialog" aria-modal="true" aria-labelledby="rgpd-title" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="rgpd-title">Confidentialité &amp; conformité RGPD</h2>
+          <p class="panel-desc">Conçu selon le principe de protection dès la conception (Art. 25 RGPD).</p>
+        </div>
+        <button type="button" class="remove-btn" id="btn-close-rgpd" aria-label="Fermer la fenêtre">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="rgpd-grid">
+        <div class="rgpd-fact">
+          <strong>0 serveur &amp; 0 base de données</strong>
+          Le tirage et le chiffrement s’exécutent uniquement dans votre navigateur.
+        </div>
+        <div class="rgpd-fact">
+          <strong>0 cookie &amp; 0 traceur</strong>
+          Aucune mesure d’audience, aucune publicité, aucune requête vers des tiers.
+        </div>
+        <div class="rgpd-fact">
+          <strong>Liens privés par fragment (#)</strong>
+          Le contenu chiffré (AES-GCM) reste dans la partie <code>#s=…</code> jamais envoyée au serveur.
+        </div>
+        <div class="rgpd-fact">
+          <strong>Minimisation (Art. 5.1.c)</strong>
+          Seuls un prénom ou surnom suffisent — aucun e-mail ou compte n’est demandé.
+        </div>
+      </div>
+
+      <ul class="rgpd-list">
+        <li>
+          <strong>Polices auto-hébergées :</strong> même les polices de caractères sont servies localement afin qu’aucune adresse IP ne soit partagée avec un fournisseur externe.
+        </li>
+        <li>
+          <strong>Calendrier discret (.ics) :</strong> les rappels téléchargés n’incluent jamais le prénom de la personne tirée dans le titre de l’événement.
+        </li>
+        <li>
+          <strong>Droit à l’effacement (Art. 17) :</strong> si vous activez le brouillon local ou le carnet d’idées privé, vous pouvez tout supprimer définitivement ci-dessous en un clic.
+        </li>
+      </ul>
+
+      <div class="storage-status-box">
+        <span id="rgpd-storage-status">Vérification du stockage local…</span>
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-erase-all-data">
+          Effacer toutes mes données locales
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Toast Region -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
